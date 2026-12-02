@@ -6,6 +6,15 @@ Build bulkhead incrementally with a spec-driven workflow. The context files defi
 
 bulkhead is built sequentially, one unit at a time, because it does not exist yet to parallelize itself. Once M5 is complete, bulkhead may manage its own repo.
 
+## Branching and PRs
+
+- `main` is protected. Never commit or push directly to it.
+- Start each phase on a branch named `phase-<n>-<slug>` and open a PR into `main`.
+- Small documentation or fix changes use `docs/<slug>` or `fix/<slug>`.
+- Create and merge PRs with gh-axi. The captain reviews before a merge.
+- Merging, force-pushing, closing a PR and deleting a branch need the captain's word.
+- A phase is not done until its PR is merged and `main` is green.
+
 ## Scoping Rules
 
 - Work on one unit at a time.
