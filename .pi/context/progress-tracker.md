@@ -95,6 +95,7 @@ Update this file after every meaningful implementation change.
 - **Pure core, async shell.** `bh-core` holds all decisions as pure functions; tokio only moves events.
 - **Dispatch policy.** Parallel across `architecture.md` boundaries, sequential within one, stacked PRs for dependencies, scouts uncapped; `max_crew` defaults to 3, sized to review capacity.
 - **Managed repos commit two context files.** `architecture.md` and `project-overview.md`, read on demand through a pointer table. Progress trackers, workflow rules and UI files are not used in managed repos.
+- **Branch per phase, PR into `main`.** `main` is protected; each phase lands on a `phase-<n>-<slug>` branch with a PR the captain reviews. Chosen after the initial build was committed directly to `main`; from here on no work goes straight to `main`.
 - **Unit specs use a fixed format.** `Goal`, `Deliverables`, `Design`, `Out of Scope`, `Verify`, under a header with milestone, depends-on and boundary. `00-build-plan.md` is the index; each unit gets `NN-name.md` written before implementation. Proposed in Unit 01 and open to the captain's change.
 
 ## Session Notes
@@ -116,4 +117,5 @@ Update this file after every meaningful implementation change.
 - Unit 11 landed. Wakes arriving mid-turn are deferred and acked at settle; `digest.md` records every wake. 53 tests pass; tsc clean.
 - Unit 12 landed. Stalls, away-mode with a return brief, a `BULKHEAD_PUSH_BIN` push channel, orchestrator revival and a launchd plist. 56 tests pass; tsc clean.
 - Unit 13 landed. `bh ls` and `bh backpass`; the shared-asset linking lands in Unit 14. 57 tests pass.
-- Unit 14 landed. Shared bootstrap prompt and spec-units skill ship, with opt-in skill linking and shared-prompt linking. Build complete: 58 tests pass; fmt, clippy and tsc clean.
+- Unit 14 landed. Shared bootstrap prompt and spec-units skill ship, with opt-in skill linking and shared-prompt linking. Build complete: 62 tests pass; fmt, clippy and tsc clean.
+- Process change: `main` is now protected. Future work starts on `phase-<n>-<slug>` branches and lands through a reviewed PR. This decision itself is being landed through the first such PR (docs/branching-workflow).
