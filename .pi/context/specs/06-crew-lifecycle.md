@@ -33,11 +33,13 @@ like the orchestrator contract.
 1. Require a registered repo with a herdr workspace (from `bh attach`).
 2. Read `backlog/<task-id>.md`; the first `#` heading is the title, the rest the
    body.
-3. `treehouse claim` a worktree.
+3. Lease a task worktree through the [treehouse adapter](../../../crates/bh/src/treehouse.rs).
 4. Write `tasks/<task-id>/brief.md`, create `status.log`, and hold the rest.
 5. `herdr tab create` with the worktree as cwd and `PI_CODING_AGENT_DIR` as a
    pane env, then `herdr agent start <task-id> --kind pi` with
-   `--append-system-prompt <brief>` and `--session-id <task-id>`.
+   `--append-system-prompt <brief>` and `--session-id <task-id>`. The launch
+   follows the [unattended Pi policy](05-orchestrator-extension.md#pi-launch-policy);
+   its first turn starts work on the brief.
 6. Write `meta.toml` (`bh_core::Task`) with the tab, pane and session ref.
 
 ### send / status / teardown
@@ -45,19 +47,9 @@ like the orchestrator contract.
 - `send` runs `herdr agent prompt <pane> <message>`.
 - `status` prints the task's metadata and the last ten status lines, or lists
   the repo's tasks.
-- `teardown` runs `herdr tab close`, `treehouse release`, and drops a
-  `teardown` marker so the task reads as finished without deleting history.
-
-### Treehouse interface (assumed)
-
-treehouse is not installed while bulkhead is built, so the adapter's contract
-is assumed and exercised through `tests/fixtures/fake-treehouse`:
-
-- `treehouse claim <repo-root> <task-id>` prints an absolute worktree path.
-- `treehouse release <worktree>`.
-
-`BULKHEAD_TREEHOUSE_BIN` overrides the binary. Revisit when the real CLI is
-available.
+- `teardown` runs `herdr tab close`, returns the worktree through the adapter,
+  and drops a `teardown` marker so the task reads as finished without deleting
+  history.
 
 ## Out of Scope
 

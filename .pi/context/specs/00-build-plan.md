@@ -9,7 +9,7 @@ Units in build order. Each produces one verifiable result and stays inside one b
 | 03 | M0 | `bh init`: registry, repo home layout, agent-folder builder (symlinks, generated `settings.json` and `mcp.json`), `bh doctor` checks for stray `AGENTS.md` and broken symlinks | 01 |
 | 04 | M0 | herdr adapter in `bh` (clean-env server start, workspace/tab/pane by id) and `bh` attach that starts the orchestrator in the `orch` tab | 03 |
 | 05 | M0 | `bulkhead-orch` extension skeleton: contract file via `--append-system-prompt`, `bh_*` tools that shell out to `bh`; orchestrator contract v1 in `prompts/` | 04 |
-| 06 | M1 | `bh spawn`, `send`, `status`, `teardown`: treehouse claim, brief rendering from the spec template, fresh pane launch with the repo's agent folder | 02, 04 |
+| 06 | M1 | `bh spawn`, `send`, `status`, `teardown`: worktree leasing, brief rendering from the spec template, fresh pane launch with the repo's agent folder | 02, 04 |
 | 07 | M2 | Delivery: `delivery` modes, `bh land` behind approval via gh-axi, stacked PRs for dependent tasks | 06 |
 | 08 | M3 | `bh plan`, `bh task`, inbox triage states, lavish-axi review loop, triage rules in `prompts/` | 06 |
 | 09 | M4 | `bhd` skeleton: tokio loop, `notify` source for status logs and inboxes, durable `wakes.jsonl`, batcher, Unix socket server; extension client delivering follow-ups with dedupe | 02, 05 |

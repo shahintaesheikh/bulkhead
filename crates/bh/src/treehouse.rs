@@ -2,7 +2,7 @@
 //!
 //! Confirmed against treehouse v3.1.8:
 //!
-//! - `treehouse get --lease --lease-holder <task> -b bh/<task> --no-fetch`
+//! - `treehouse get --lease --lease-holder <task> --no-fetch -b bh/<task>`
 //!   (run from the repo root) leases a worktree and prints its absolute path.
 //! - `treehouse return <path> --force` cleans, resets and returns it.
 //!
@@ -78,7 +78,7 @@ impl Treehouse {
         Ok(PathBuf::from(path))
     }
 
-    /// Cleans, resets and returns a worktree to the pool.
+    /// Returns a worktree to the pool.
     pub fn release(&self, worktree: &Path) -> Result<()> {
         let output = self
             .command()

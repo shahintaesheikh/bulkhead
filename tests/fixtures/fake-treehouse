@@ -3,10 +3,7 @@
 
 State lives in $FAKE_TREEHOUSE_STATE. Calls are logged to calls.log.
 
-Confirmed contract (see crates/bh/src/treehouse.rs):
-  treehouse get --lease --lease-holder <task> -b bh/<task> --no-fetch
-      -> prints an absolute worktree path
-  treehouse return <worktree> --force
+See crates/bh/src/treehouse.rs for the CLI contract this fixture models.
 """
 
 import os
