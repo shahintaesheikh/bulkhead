@@ -50,6 +50,11 @@ impl Seconds {
     pub const fn as_minutes(self) -> u64 {
         self.0 / 60
     }
+
+    /// Returns the duration in whole hours, truncating any remainder.
+    pub const fn as_hours(self) -> u64 {
+        self.0 / 3600
+    }
 }
 
 impl fmt::Display for Seconds {
@@ -65,5 +70,10 @@ mod tests {
     #[test]
     fn seconds_convert_to_whole_minutes() {
         assert_eq!(Seconds::from_secs(3661).as_minutes(), 61);
+    }
+
+    #[test]
+    fn as_hours_converts_whole_hours() {
+        assert_eq!(Seconds::from_secs(7200).as_hours(), 2);
     }
 }
