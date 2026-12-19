@@ -65,7 +65,5 @@ pub fn launch_args(contract: &Path) -> Vec<String> {
         "--no-approve".to_owned(),
         "--append-system-prompt".to_owned(),
         contract.to_string_lossy().into_owned(),
-        "Begin. Review this repo's context, inbox, backlog and crew status, then coordinate any pending work under your orchestrator contract."
-            .to_owned(),
     ]
 }

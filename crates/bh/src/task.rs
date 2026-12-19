@@ -104,10 +104,6 @@ pub fn spawn(
         brief_path.to_string_lossy().into_owned(),
         "--session-id".to_owned(),
         task_id.to_string(),
-        // A positional message starts the crew's first turn; the system prompt
-        // alone would leave Pi idle.
-        "Begin. Do the task in your brief, write only inside your worktree, and append status lines to your status log."
-            .to_owned(),
     ];
     // Start the crew idle, then prompt it. `herdr agent start` only returns once
     // the agent is ready, and a first-turn message sent before that makes it
