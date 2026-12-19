@@ -10,7 +10,8 @@
 //! protocol 22 (`herdr api schema` and `herdr status`).
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
+use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
 use bh_core::{PaneId, TabId, WorkspaceId};
@@ -71,11 +72,15 @@ impl Herdr {
         Ok(output.status.success() && stdout.contains("status: running"))
     }
 
-    /// Starts the server with a clean environment.
+    /// Starts the server detached, with a clean environment, and waits for it.
     ///
-    /// `PATH` and `HOME` are the minimum herdr needs to find its binary and
-    /// config; only [`Herdr::with_child_env`] values are added beyond that.
+    /// `herdr server` runs in the foreground, so it must be spawned in its own
+    /// process group rather than waited on. `PATH` and `HOME` are the minimum
+    /// herdr needs to find its binary and config; only
+    /// [`Herdr::with_child_env`] values are added beyond that.
     pub fn start_server(&self) -> Result<()> {
+        use std::os::unix::process::CommandExt;
+
         let mut command = Command::new(&self.bin);
         command.arg("--session").arg(&self.session).arg("server");
         command.env_clear();
@@ -88,12 +93,23 @@ impl Herdr {
         for (key, value) in &self.child_env {
             command.env(key, value);
         }
+        command
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .process_group(0);
 
-        let status = command.status().context("starting herdr server")?;
-        if !status.success() {
-            bail!("herdr server exited with {status}");
+        let mut child = command.spawn().context("starting herdr server")?;
+        for _ in 0..50 {
+            std::thread::sleep(Duration::from_millis(200));
+            if self.server_running()? {
+                return Ok(());
+            }
+            if let Some(status) = child.try_wait().context("checking herdr server")? {
+                bail!("herdr server exited early with {status}");
+            }
         }
-        Ok(())
+        bail!("herdr server did not become ready within 10s");
     }
 
     /// Lists all workspaces.

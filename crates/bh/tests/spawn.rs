@@ -94,7 +94,9 @@ fn spawn_send_status_teardown_round_trip() {
         "{calls}"
     );
     assert!(
-        calls.contains("agent start t-1 --kind pi --pane w1:p3 -- --append-system-prompt"),
+        calls.contains(
+            "agent start t-1 --kind pi --pane w1:p3 -- --no-approve --append-system-prompt"
+        ),
         "{calls}"
     );
     assert!(calls.contains("--session-id t-1"), "{calls}");
@@ -117,7 +119,7 @@ fn spawn_send_status_teardown_round_trip() {
     assert!(calls.contains("tab close w1:t3"), "{calls}");
     let th_calls = fs::read_to_string(th_state.join("calls.log")).unwrap();
     assert!(
-        th_calls.contains(&format!("release {}", report.worktree.display())),
+        th_calls.contains(&format!("return {}", report.worktree.display())),
         "{th_calls}"
     );
     assert!(directory.join("teardown").is_file());

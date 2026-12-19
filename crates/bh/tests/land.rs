@@ -181,7 +181,7 @@ fn land_requires_approval_then_merges_and_tears_down() {
     let herdr_calls = fs::read_to_string(env.herdr_state.join("calls.log")).unwrap();
     assert!(herdr_calls.contains("tab close w1:t3"), "{herdr_calls}");
     let th_calls = fs::read_to_string(env.th_state.join("calls.log")).unwrap();
-    assert!(th_calls.contains("release "), "{th_calls}");
+    assert!(th_calls.contains("return "), "{th_calls}");
 }
 
 #[test]
