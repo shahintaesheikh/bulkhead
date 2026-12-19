@@ -62,7 +62,7 @@ Update this file after every meaningful implementation change.
 - Extension assets are embedded in the binary with `include_str!` and written into the repo agent folder rather than installed from a dist tree. Revisit when bulkhead ships prebuilt.
 - Crew Pi is started with `--session-id <task-id>` so `meta.toml` can record a stable session ref; confirm that is the intended resume handle.
 - `teardown` leaves a marker file and keeps `brief.md`/`status.log`/`meta.toml` for history rather than deleting the task folder. Confirm that matches the intended lifecycle.
-- Unit 07 assumed the no-mistakes CLI: `no-mistakes land <pr-url>`. Confirm against the real tool.
+- Resolved: no-mistakes is a pre-push gate, not a merger. The adapter now uses the AXI interface (`axi run/status/handoff`) and `bh ship` validates + opens the PR; `bh land` merges via gh-axi.
 - `delivery` and `yolo` are read from `<repo>/config.toml`; the registry's `delivery` is treated as a registration default. Decide whether the registry field should be dropped to avoid two sources of truth.
 - Stacked delivery lands dependencies recursively and then tears each down. Confirm the captain approves a whole stack with one `--approve`, and that `base` should be set at spawn (currently it is only recorded).
 - Unit 08 assumed the lavish-axi CLI: `publish <path>` prints a review URL and `poll <review>` prints feedback. Confirm against the real tool.
@@ -115,4 +115,5 @@ Update this file after every meaningful implementation change.
 - Unit 13 landed. `bh ls` and `bh backpass`; the shared-asset linking lands in Unit 14. 57 tests pass.
 - Unit 14 landed. Shared bootstrap prompt and spec-units skill ship, with opt-in skill linking and shared-prompt linking. Build complete: 62 tests pass; fmt, clippy and tsc clean.
 - Process change: `main` is now protected. Future work starts on `phase-<n>-<slug>` branches and lands through a reviewed PR. This decision itself is being landed through the first such PR (docs/branching-workflow).
+- Unit 15 (branch `fix/no-mistakes-adapter`): rewrote `NoMistakes` to the real AXI interface, added `bh ship`, and corrected `bh land` to merge via gh-axi in no-mistakes mode. 65 tests pass; tsc clean.
 - Live startup and crew lifecycle corrections: see the [treehouse CLI contract](../../crates/bh/src/treehouse.rs), [server readiness](specs/04-herdr-adapter.md#server-readiness), and [Pi launch policy](specs/05-orchestrator-extension.md#pi-launch-policy).
