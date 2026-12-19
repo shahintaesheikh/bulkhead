@@ -97,8 +97,20 @@ fn attach_ensure_builds_layout_and_is_idempotent() {
         calls.contains("--session bulkhead agent start orch --kind pi --pane w1:p2"),
         "{calls}"
     );
-    assert!(calls.contains("--append-system-prompt"), "{calls}");
-    assert!(calls.contains("orchestrator-contract.md"), "{calls}");
+    let starts: Vec<_> = calls
+        .lines()
+        .filter(|line| line.contains("agent start orch"))
+        .collect();
+    assert_eq!(
+        starts,
+        vec![format!(
+            "--session bulkhead agent start orch --kind pi --pane w1:p2 -- --no-approve --append-system-prompt {} Begin. Review this repo's context, inbox, backlog and crew status, then coordinate any pending work under your orchestrator contract.",
+            paths
+                .agent_dir(&detected.id)
+                .join("prompts/orchestrator-contract.md")
+                .display()
+        )]
+    );
 }
 
 #[test]

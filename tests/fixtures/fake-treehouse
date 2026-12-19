@@ -3,9 +3,7 @@
 
 State lives in $FAKE_TREEHOUSE_STATE. Calls are logged to calls.log.
 
-Assumed contract (see crates/bh/src/treehouse.rs):
-  treehouse claim <repo-root> <task-id>   -> prints an absolute worktree path
-  treehouse release <worktree>
+See crates/bh/src/treehouse.rs for the CLI contract this fixture models.
 """
 
 import os
@@ -24,14 +22,16 @@ def main(argv):
     args = list(argv)
     command = args.pop(0) if args else ""
 
-    if command == "claim":
-        task = args[1]
-        worktree = os.path.join(state, "worktrees", task)
+    if command == "get":
+        holder = "slot"
+        if "--lease-holder" in args:
+            holder = args[args.index("--lease-holder") + 1]
+        worktree = os.path.join(state, "worktrees", holder)
         os.makedirs(worktree, exist_ok=True)
         sys.stdout.write(worktree + "\n")
         return 0
 
-    if command == "release":
+    if command == "return":
         return 0
 
     sys.stderr.write("fake-treehouse: unknown command %r\n" % command)

@@ -98,10 +98,16 @@ pub fn spawn(
     let pane = created.root_pane.pane_id.clone();
 
     let extra = [
+        // No project-trust prompt in an unattended pane.
+        "--no-approve".to_owned(),
         "--append-system-prompt".to_owned(),
         brief_path.to_string_lossy().into_owned(),
         "--session-id".to_owned(),
         task_id.to_string(),
+        // A positional message starts the crew's first turn; the system prompt
+        // alone would leave Pi idle.
+        "Begin. Do the task in your brief, write only inside your worktree, and append status lines to your status log."
+            .to_owned(),
     ];
     herdr.start_agent(&pane, task_id.as_str(), PI_KIND, &extra)?;
 

@@ -56,6 +56,14 @@ only `PATH`, `HOME` and explicit `Herdr::with_child_env` values. An ambient
 start a real server, so this is enforced in code and reviewed rather than
 asserted.
 
+### Server readiness
+
+When the shared server is down, `bh ensure` and `bh attach` start it detached
+and wait for it to report `status: running` before provisioning the workspace.
+Startup fails if the child exits before readiness or 50 readiness checks are
+exhausted. Each check follows a 200 ms delay. See
+[`Herdr::start_server`](../../../crates/bh/src/herdr.rs) for the process setup.
+
 ### Pane environment
 
 `PI_CODING_AGENT_DIR` is passed as `--env KEY=VALUE` to `workspace create` and
@@ -63,9 +71,9 @@ asserted.
 
 ### Orchestrator start
 
-`ensure` starts Pi with `herdr agent start orch --kind pi --pane <id>`. Extra
-Pi arguments are supported by the adapter but empty in Unit 04; Unit 05 adds the
-`--append-system-prompt` contract and the extension.
+`ensure` starts Pi with `herdr agent start orch --kind pi --pane <id>`. See
+[Pi launch policy](05-orchestrator-extension.md#pi-launch-policy) for the
+arguments forwarded to Pi.
 
 ### The fake herdr
 

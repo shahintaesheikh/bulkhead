@@ -17,8 +17,8 @@ Update this file after every meaningful implementation change.
 - Unit 02: `StatusLine`/`StatusLine::parse` with typed errors, `SupervisionState`/`RepoState`/`TaskState`, pure `classify(state, event)` with wake rules, status fixtures, parser and classifier tests. Spec: `specs/02-status-classifier.md`.
 - Unit 03: `bh` lib+bin split; `bh init` (git detection, slug, registry, repo home, generated `config.toml`/`settings.json`/`mcp.json`, global symlinks); `bh doctor` (registry, config, JSON, broken symlinks, stray `AGENTS.md`); temp-home integration tests. `RegistryEntry.workspace` is now `Option`. Spec: `specs/03-init-agent-folder.md`.
 - Unit 04: `bh::herdr::Herdr` CLI adapter (clean-env server start, workspace/tab/pane by id, typed JSON results); `bh::attach::ensure` (server → workspace → `orch` tab → orchestrator, workspace id persisted); `bh attach`/bare `bh`; `tests/fixtures/fake-herdr` scripted fake and integration tests. Spec: `specs/04-herdr-adapter.md`.
-- Unit 05: orchestrator contract v1 (`prompts/orchestrator-contract.md`); `bulkhead-orch` Pi extension registering nine `bh_*` tools via `pi.exec`; `bh::orchestrator` embeds contract + extension with `include_str!`, installs them on init/attach, and renders `--append-system-prompt`. Spec: `specs/05-orchestrator-extension.md`.
-- Unit 06: `prompts/crew-brief.md` and pure `bh-core::brief`; `bh::treehouse` (claim/release) and `tests/fixtures/fake-treehouse`; `bh::task` spawn/send/status/teardown; `Herdr::prompt_agent`/`close_tab`; `bh spawn|send|status|teardown`; round-trip integration test. Spec: `specs/06-crew-lifecycle.md`.
+- Unit 05: orchestrator contract v1 (`prompts/orchestrator-contract.md`); `bulkhead-orch` Pi extension registering nine `bh_*` tools via `pi.exec`; `bh::orchestrator` embeds contract + extension with `include_str!` and installs them on init/attach. Spec: `specs/05-orchestrator-extension.md`.
+- Unit 06: `prompts/crew-brief.md` and pure `bh-core::brief`; `bh::treehouse` and `tests/fixtures/fake-treehouse`; `bh::task` spawn/send/status/teardown; `Herdr::prompt_agent`/`close_tab`; `bh spawn|send|status|teardown`; round-trip integration test. Spec: `specs/06-crew-lifecycle.md`.
 - Unit 07: `bh::config`; `bh::ghaxi::GhAxi` and `bh::no_mistakes::NoMistakes` adapters; `bh::delivery::land` with approval gate, three modes, `depends_on` stacking and teardown; `bh land`; fakes and tests. `bh_core::Task` gained `base`/`depends_on`. Spec: `specs/07-delivery-land.md`.
 - Unit 08: `bh-core::frontmatter` and `bh-core::plan`; `bh::plan` (ingest/triage across inbox/accepted/declined), `bh::backlog`, `bh::lavish::LavishAxi`; `bh plan` and `bh task`; `prompts/triage-rules.md` installed with the contract; `bh_plan` tool extended to triage. Spec: `specs/08-plan-task-triage.md`.
 - Unit 09: `bhd` lib+bin with `notify` watcher, durable per-repo `wakes.jsonl`, batcher, Unix socket server, synchronous `Core` loop, and the extension wake client (follow-up delivery, dedupe, reconnect). Pane env now carries `BULKHEAD_REPO`/`BULKHEAD_SOCKET`. Spec: `specs/09-bhd-daemon.md`.
@@ -38,7 +38,6 @@ Update this file after every meaningful implementation change.
 
 ## Open Questions
 
-- Does a pooled treehouse worktree inherit Pi's project trust from the main clone, or will an unattended crewmate stall on a trust prompt?
 - How does herdr frame messages on its socket? Confirm in herdr's socket API docs before Unit 04.
 - Which Pi and herdr versions to pin? `agent_settled`, `sendUserMessage({ deliverAs: "followUp" })` and `session_start` are the hooks bulkhead depends on.
 - Delivery default: no-mistakes everywhere, or direct PR for BytePlus PoC repos?
@@ -58,12 +57,9 @@ Update this file after every meaningful implementation change.
 - Unit 04 herdr recon: installed `herdr 0.9.5` reports **protocol 22** (context said 16+, satisfied); socket frames are JSON-RPC-like `request`/`success_response`/`error_response`/`subscription_event` per `herdr api schema`. Recorded in `specs/04-herdr-adapter.md`.
 - Unit 04 assumes `herdr --session <s> status server` does not print `status: running` (and exits non-zero) when the server is down; unverified live because stopping the real server is out of bounds. Confirm when a safe session exists.
 - Clean-env server start (`env_clear` + `PATH`/`HOME` + explicit child env) is enforced in code but not asserted by tests; add a live check once a disposable server can be started.
-- Unit 05 fixed the earlier `--append-system-prompt` gap: `bh attach` now starts the orchestrator with `--append-system-prompt <repo>/agent/prompts/orchestrator-contract.md`; the extension is auto-discovered from `<repo>/agent/extensions/bulkhead-orch/index.ts` (no `-e`).
 - Confirm contract v1 wording, especially the authority table and dispatch policy; it is the prompt surface every later wake feeds into.
 - The nine `bh_*` tools exist before their subcommands (Units 06, 08). Confirm that is preferable to registering them only as their subcommands land.
 - Extension assets are embedded in the binary with `include_str!` and written into the repo agent folder rather than installed from a dist tree. Revisit when bulkhead ships prebuilt.
-- Unit 06 assumed the treehouse CLI: `claim <repo-root> <task-id>` prints a worktree path and `release <worktree>`. Confirm against the real tool.
-- Crew branch naming is assumed to be `bh/<task-id>` and the brief says so; confirm treehouse/crew actually use it.
 - Crew Pi is started with `--session-id <task-id>` so `meta.toml` can record a stable session ref; confirm that is the intended resume handle.
 - `teardown` leaves a marker file and keeps `brief.md`/`status.log`/`meta.toml` for history rather than deleting the task folder. Confirm that matches the intended lifecycle.
 - Unit 07 assumed the no-mistakes CLI: `no-mistakes land <pr-url>`. Confirm against the real tool.
@@ -83,7 +79,7 @@ Update this file after every meaningful implementation change.
 - Unit 13 assumed the backpass CLI: `backpass train <repo-root>`. Confirm against the real tool.
 - Unit 13 does not schedule backpass; it is a captain command. Decide whether a per-repo cadence belongs in `bhd` or launchd.
 - Unit 14 links every shared prompt into every repo, but shared skills only when listed. Confirm that prompt-as-default is acceptable, or add an explicit `prompts` list to `config.toml`.
-- No end-to-end test drives a real Pi orchestrator/crew, herdr, treehouse, no-mistakes, lavish or backpass; all are behind adapters and scripted fakes. The success criteria in `project-overview.md` are the acceptance test once the tools are installed.
+- Automated end-to-end coverage uses scripted fakes rather than the installed tools. Use the [product success criteria](project-overview.md#success-criteria) for manual acceptance.
 
 ## Architecture Decisions
 
@@ -119,3 +115,4 @@ Update this file after every meaningful implementation change.
 - Unit 13 landed. `bh ls` and `bh backpass`; the shared-asset linking lands in Unit 14. 57 tests pass.
 - Unit 14 landed. Shared bootstrap prompt and spec-units skill ship, with opt-in skill linking and shared-prompt linking. Build complete: 62 tests pass; fmt, clippy and tsc clean.
 - Process change: `main` is now protected. Future work starts on `phase-<n>-<slug>` branches and lands through a reviewed PR. This decision itself is being landed through the first such PR (docs/branching-workflow).
+- Live startup and crew lifecycle corrections: see the [treehouse CLI contract](../../crates/bh/src/treehouse.rs), [server readiness](specs/04-herdr-adapter.md#server-readiness), and [Pi launch policy](specs/05-orchestrator-extension.md#pi-launch-policy).

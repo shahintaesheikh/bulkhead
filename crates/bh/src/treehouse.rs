@@ -1,11 +1,10 @@
 //! Treehouse adapter: pooled task worktrees.
 //!
-//! The CLI shape is assumed because treehouse is not installed while bulkhead
-//! is being built; tests drive `tests/fixtures/fake-treehouse`. The contract
-//! this adapter expects is:
+//! Confirmed against treehouse v3.1.8:
 //!
-//! - `treehouse claim <repo-root> <task-id>` prints the absolute worktree path.
-//! - `treehouse release <worktree>` returns it to the pool.
+//! - `treehouse get --lease --lease-holder <task> --no-fetch -b bh/<task>`
+//!   (run from the repo root) leases a worktree and prints its absolute path.
+//! - `treehouse return <path> --force` cleans, resets and returns it.
 //!
 //! `BULKHEAD_TREEHOUSE_BIN` overrides the binary.
 
@@ -50,42 +49,48 @@ impl Treehouse {
         Self::new(bin)
     }
 
-    /// Claims a worktree for a task and returns its absolute path.
+    /// Leases a worktree for a task and returns its absolute path.
     pub fn claim(&self, repo_root: &Path, task: &TaskId) -> Result<PathBuf> {
         let output = self
             .command()
-            .arg("claim")
-            .arg(repo_root)
+            .arg("get")
+            .arg("--lease")
+            .arg("--lease-holder")
             .arg(task.as_str())
+            .arg("--no-fetch")
+            .arg("-b")
+            .arg(format!("bh/{task}"))
+            .current_dir(repo_root)
             .output()
-            .context("running treehouse claim")?;
+            .context("running treehouse get --lease")?;
 
         if !output.status.success() {
             bail!(
-                "treehouse claim failed: {}",
+                "treehouse get --lease failed: {}",
                 String::from_utf8_lossy(&output.stderr).trim()
             );
         }
 
         let path = String::from_utf8_lossy(&output.stdout).trim().to_owned();
         if path.is_empty() {
-            bail!("treehouse claim returned no worktree path");
+            bail!("treehouse get --lease returned no worktree path");
         }
         Ok(PathBuf::from(path))
     }
 
-    /// Releases a worktree back to the pool.
+    /// Returns a worktree to the pool.
     pub fn release(&self, worktree: &Path) -> Result<()> {
         let output = self
             .command()
-            .arg("release")
+            .arg("return")
             .arg(worktree)
+            .arg("--force")
             .output()
-            .context("running treehouse release")?;
+            .context("running treehouse return")?;
 
         if !output.status.success() {
             bail!(
-                "treehouse release failed: {}",
+                "treehouse return failed: {}",
                 String::from_utf8_lossy(&output.stderr).trim()
             );
         }

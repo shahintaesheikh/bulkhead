@@ -16,7 +16,7 @@ bulkhead gives every git repo its own persistent Pi orchestrator that paralleliz
 ## Core User Flow
 
 1. The captain runs `bh init` once in a repo. bulkhead registers it, creates `~/.bulkhead/<repo-id>/` and builds the repo's agent folder.
-2. The captain runs `bh`. bulkhead attaches the shared `bulkhead` herdr session, focuses the repo's workspace, and starts the orchestrator in its `orch` tab if it is not running.
+2. The captain runs `bh`. bulkhead starts the shared `bulkhead` herdr server if needed, attaches to the repo's workspace, and starts the orchestrator in its `orch` tab if it is not running. Use `bh ensure` to set up the same workspace and orchestrator without attaching.
 3. The captain drops a plan with `bh plan spec.md` (or Claude desktop writes it into the inbox) or adds work with `bh task "<ask>"`.
 4. The orchestrator triages each plan into backlog items or declines it with a reason, and writes a brief in the spec format for each task.
 5. The orchestrator spawns crewmates by the dispatch policy: each claims a treehouse worktree and runs Pi in a fresh herdr pane with the repo's agent folder.
@@ -30,16 +30,16 @@ bulkhead gives every git repo its own persistent Pi orchestrator that paralleliz
 ### Per-repo orchestration
 
 - Persistent Pi orchestrator per repo, bound to that repo by its herdr workspace
-- Orchestrator contract injected by the `bulkhead-orch` Pi extension, never written into the repo
+- [Orchestrator contract and unattended Pi launches](specs/05-orchestrator-extension.md#pi-launch-policy)
 - Authority table: the orchestrator dispatches, messages and restarts crew alone; merging and discarding need the captain
 - Dispatch policy: parallel across `architecture.md` boundaries, sequential within one, stacked PRs for dependent tasks, scouts uncapped
 
 ### Crew lifecycle
 
-- `bh spawn` claims a treehouse worktree, renders `brief.md`, opens a herdr tab with a fresh pane, and launches Pi
+- `bh spawn` leases a treehouse worktree, renders `brief.md`, opens a herdr tab with a fresh pane, and launches Pi
 - Append-only status protocol per task
 - Delivery through no-mistakes, direct PR via gh-axi, or local-only branches
-- `bh land` and `bh teardown` return worktrees to the treehouse pool
+- `bh land` and `bh teardown` return worktrees to the treehouse pool. Save any local work you want to keep before teardown.
 
 ### Context isolation
 

@@ -50,10 +50,15 @@ pub fn install(paths: &BulkheadPaths, repo: &RepoId) -> Result<()> {
     Ok(())
 }
 
-/// Pi arguments that append the contract to the orchestrator's system prompt.
+/// Pi arguments for an unattended orchestrator launch and its first turn.
 pub fn launch_args(contract: &Path) -> Vec<String> {
     vec![
+        // A managed repo is not trusted on first sight; unattended agents must
+        // not stall on a project-trust prompt.
+        "--no-approve".to_owned(),
         "--append-system-prompt".to_owned(),
         contract.to_string_lossy().into_owned(),
+        "Begin. Review this repo's context, inbox, backlog and crew status, then coordinate any pending work under your orchestrator contract."
+            .to_owned(),
     ]
 }
