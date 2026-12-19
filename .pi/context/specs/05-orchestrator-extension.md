@@ -12,8 +12,7 @@ rules even though the daemon path does not exist yet.
 
 ## Deliverables
 
-1. `prompts/orchestrator-contract.md` — contract v1: scope, authority,
-   dispatch policy, status protocol, plan triage, reporting, tools.
+1. [Orchestrator contract v1](../../../prompts/orchestrator-contract.md).
 2. `extensions/bulkhead-orch/` — a Pi package (`package.json`, `tsconfig.json`,
    `src/extension.ts`) registering `bh_task`, `bh_plan`, `bh_spawn`, `bh_send`,
    `bh_status`, `bh_land`, `bh_teardown`, `bh_away`, `bh_ls` through
