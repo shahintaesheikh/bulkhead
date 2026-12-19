@@ -5,7 +5,6 @@ use bh_core::{DeliveryMode, RepoId, Task, TaskId};
 
 use crate::ghaxi::GhAxi;
 use crate::herdr::Herdr;
-use crate::no_mistakes::NoMistakes;
 use crate::paths::BulkheadPaths;
 use crate::treehouse::Treehouse;
 use crate::{fsx, registry, task};
@@ -16,10 +15,8 @@ pub struct Landers<'a> {
     pub herdr: &'a Herdr,
     /// treehouse, to release the worktree.
     pub treehouse: &'a Treehouse,
-    /// gh-axi, for direct PRs.
+    /// gh-axi, for direct PRs and for merges after the gate.
     pub ghaxi: &'a GhAxi,
-    /// no-mistakes, for gated delivery.
-    pub no_mistakes: &'a NoMistakes,
 }
 
 /// What a landing did.
@@ -79,19 +76,13 @@ fn land_inner(
     }
 
     let reference = match mode {
-        DeliveryMode::DirectPr => {
+        // no-mistakes validates and opens the PR during `bh ship`; landing is
+        // still a gh-axi merge behind the captain's approval, as for direct PRs.
+        DeliveryMode::DirectPr | DeliveryMode::NoMistakes => {
             let number = pr_number(&task)
                 .with_context(|| format!("task {task_id} has no PR URL to merge"))?;
             landers.ghaxi.merge(&number, "squash")?;
             number
-        }
-        DeliveryMode::NoMistakes => {
-            let url = task
-                .pr_url
-                .clone()
-                .with_context(|| format!("task {task_id} has no PR URL to land"))?;
-            landers.no_mistakes.land(&url)?;
-            url
         }
         DeliveryMode::Local => task.worktree.display().to_string(),
     };

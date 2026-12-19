@@ -140,6 +140,25 @@ function registerBhTools(pi: ExtensionAPI): void {
   );
 
   register(
+    "bh_ship",
+    "Validate a task's branch through no-mistakes and open or update its PR.",
+    "Ship a task's branch with bh_ship.",
+    Type.Object({
+      task_id: Type.String({ description: "Task id" }),
+      wait: Type.Optional(
+        Type.Number({ description: "Seconds to drive the gate before returning" }),
+      ),
+    }),
+    (params) => {
+      const args = ["ship", String(params.task_id)];
+      if (typeof params.wait === "number") {
+        args.push("--wait", String(params.wait));
+      }
+      return args;
+    },
+  );
+
+  register(
     "bh_land",
     "Merge an approved task through the delivery gate.",
     "Land an approved task with bh_land.",
