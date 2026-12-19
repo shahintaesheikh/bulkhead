@@ -104,12 +104,19 @@ pub fn spawn(
         brief_path.to_string_lossy().into_owned(),
         "--session-id".to_owned(),
         task_id.to_string(),
-        // A positional message starts the crew's first turn; the system prompt
-        // alone would leave Pi idle.
-        "Begin. Do the task in your brief, write only inside your worktree, and append status lines to your status log."
-            .to_owned(),
     ];
-    herdr.start_agent(&pane, task_id.as_str(), PI_KIND, &extra)?;
+    // Start the crew idle, then prompt it. `herdr agent start` only returns once
+    // the agent is ready, and a first-turn message sent before that makes it
+    // time out; the prompt is what begins the first turn. Roll back so a failed
+    // spawn does not leak a tab or a leased worktree.
+    let started = herdr
+        .start_agent(&pane, task_id.as_str(), PI_KIND, &extra)
+        .and_then(|()| herdr.prompt_agent(&pane, CREW_BEGIN));
+    if let Err(error) = started {
+        let _ = herdr.close_tab(&created.tab.tab_id);
+        let _ = treehouse.release(&worktree);
+        return Err(error);
+    }
 
     let now = crate::clock::now();
     let task = Task {
@@ -294,3 +301,6 @@ fn delivery_name(mode: DeliveryMode) -> &'static str {
 }
 
 const PI_KIND: &str = "pi";
+
+/// The message that starts a crewmate's first turn.
+const CREW_BEGIN: &str = "Begin. Do the task in your brief, write only inside your worktree, and append status lines to your status log.";

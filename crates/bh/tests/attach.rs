@@ -104,12 +104,17 @@ fn attach_ensure_builds_layout_and_is_idempotent() {
     assert_eq!(
         starts,
         vec![format!(
-            "--session bulkhead agent start orch --kind pi --pane w1:p2 -- --no-approve --append-system-prompt {} Begin. Review this repo's context, inbox, backlog and crew status, then coordinate any pending work under your orchestrator contract.",
+            "--session bulkhead agent start orch --kind pi --pane w1:p2 -- --no-approve --append-system-prompt {}",
             paths
                 .agent_dir(&detected.id)
                 .join("prompts/orchestrator-contract.md")
                 .display()
         )]
+    );
+    let prompts = fs::read_to_string(state.join("prompts.log")).unwrap();
+    assert!(
+        prompts.contains("Begin. Review this repo's context"),
+        "{prompts}"
     );
 }
 
