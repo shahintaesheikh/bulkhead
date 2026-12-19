@@ -103,7 +103,11 @@ fn spawn_send_status_teardown_round_trip() {
 
     task::send(&herdr, &paths, &detected.id, &task_id, "please add tests").unwrap();
     let prompts = fs::read_to_string(herdr_state.join("prompts.log")).unwrap();
-    assert_eq!(prompts.trim(), "w1:p3\tplease add tests");
+    assert!(
+        prompts.contains("Begin. Do the task in your brief"),
+        "{prompts}"
+    );
+    assert!(prompts.contains("w1:p3\tplease add tests"), "{prompts}");
 
     fs::write(
         directory.join("status.log"),

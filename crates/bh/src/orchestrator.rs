@@ -50,7 +50,14 @@ pub fn install(paths: &BulkheadPaths, repo: &RepoId) -> Result<()> {
     Ok(())
 }
 
-/// Pi arguments for an unattended orchestrator launch and its first turn.
+/// The message that starts an orchestrator's first turn.
+///
+/// It is sent with `herdr agent prompt` after the agent is ready, never as a
+/// positional launch argument: `herdr agent start` only returns once the agent
+/// is idle, and a first-turn message sent before that makes it time out.
+pub const ORCH_BEGIN: &str = "Begin. Review this repo's context, inbox, backlog and crew status, then coordinate any pending work under your orchestrator contract.";
+
+/// Pi arguments for an unattended orchestrator launch.
 pub fn launch_args(contract: &Path) -> Vec<String> {
     vec![
         // A managed repo is not trusted on first sight; unattended agents must
@@ -58,7 +65,5 @@ pub fn launch_args(contract: &Path) -> Vec<String> {
         "--no-approve".to_owned(),
         "--append-system-prompt".to_owned(),
         contract.to_string_lossy().into_owned(),
-        "Begin. Review this repo's context, inbox, backlog and crew status, then coordinate any pending work under your orchestrator contract."
-            .to_owned(),
     ]
 }

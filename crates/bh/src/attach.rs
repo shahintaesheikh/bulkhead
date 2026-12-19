@@ -115,7 +115,16 @@ pub fn ensure(paths: &BulkheadPaths, herdr: &Herdr, repo: &DetectedRepo) -> Resu
     let started_orchestrator = if running {
         false
     } else {
-        herdr.start_agent(&pane, ORCH_AGENT_NAME, PI_KIND, &orchestrator_args)?;
+        // Start idle, then prompt. Do not leak a tab we created if either fails.
+        let started = herdr
+            .start_agent(&pane, ORCH_AGENT_NAME, PI_KIND, &orchestrator_args)
+            .and_then(|()| herdr.prompt_agent(&pane, orchestrator::ORCH_BEGIN));
+        if let Err(error) = started {
+            if created_tab {
+                let _ = herdr.close_tab(&orch_tab);
+            }
+            return Err(error);
+        }
         true
     };
 
