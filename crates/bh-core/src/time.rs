@@ -45,10 +45,25 @@ impl Seconds {
     pub const fn as_secs(self) -> u64 {
         self.0
     }
+
+    /// Returns the duration in whole hours, truncating any remainder.
+    pub const fn as_hours(self) -> u64 {
+        self.0 / 3600
+    }
 }
 
 impl fmt::Display for Seconds {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}s", self.0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn as_hours_converts_whole_hours() {
+        assert_eq!(Seconds::from_secs(7200).as_hours(), 2);
     }
 }
