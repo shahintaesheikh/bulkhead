@@ -170,6 +170,14 @@ function registerBhTools(pi: ExtensionAPI): void {
     Type.Object({}),
     () => ["ls"],
   );
+
+  register(
+    "bh_doctor",
+    "Check the registry, repo homes and agent folders.",
+    "Run diagnostics with bh_doctor.",
+    Type.Object({}),
+    () => ["doctor"],
+  );
 }
 
 interface Wake {
