@@ -45,10 +45,25 @@ impl Seconds {
     pub const fn as_secs(self) -> u64 {
         self.0
     }
+
+    /// Returns the duration in whole minutes, truncating any remaining seconds.
+    pub const fn as_minutes(self) -> u64 {
+        self.0 / 60
+    }
 }
 
 impl fmt::Display for Seconds {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}s", self.0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn seconds_convert_to_whole_minutes() {
+        assert_eq!(Seconds::from_secs(3661).as_minutes(), 61);
     }
 }
