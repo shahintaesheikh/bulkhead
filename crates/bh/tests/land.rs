@@ -6,7 +6,6 @@ use std::path::{Path, PathBuf};
 use bh::delivery::{self, Landers};
 use bh::ghaxi::GhAxi;
 use bh::herdr::Herdr;
-use bh::no_mistakes::NoMistakes;
 use bh::paths::BulkheadPaths;
 use bh::repo::DetectedRepo;
 use bh::treehouse::Treehouse;
@@ -26,11 +25,9 @@ struct Env {
     herdr: Herdr,
     treehouse: Treehouse,
     ghaxi: GhAxi,
-    no_mistakes: NoMistakes,
     herdr_state: PathBuf,
     th_state: PathBuf,
     ghaxi_state: PathBuf,
-    nm_state: PathBuf,
 }
 
 impl Env {
@@ -39,7 +36,6 @@ impl Env {
             herdr: &self.herdr,
             treehouse: &self.treehouse,
             ghaxi: &self.ghaxi,
-            no_mistakes: &self.no_mistakes,
         }
     }
 }
@@ -82,12 +78,6 @@ fn setup() -> Env {
             "FAKE_GHAXI_STATE",
             ghaxi_state.to_string_lossy().into_owned(),
         );
-    let nm_state = tmp.path().join("nm-state");
-    let no_mistakes = NoMistakes::new(fixture("fake-no-mistakes")).with_child_env(
-        "FAKE_NOMISTAKES_STATE",
-        nm_state.to_string_lossy().into_owned(),
-    );
-
     Env {
         _tmp: tmp,
         paths,
@@ -95,11 +85,9 @@ fn setup() -> Env {
         herdr,
         treehouse,
         ghaxi,
-        no_mistakes,
         herdr_state,
         th_state,
         ghaxi_state,
-        nm_state,
     }
 }
 
@@ -203,7 +191,7 @@ fn local_delivery_needs_no_approval_and_calls_no_gate() {
 }
 
 #[test]
-fn no_mistakes_delivery_lands_through_the_gate() {
+fn no_mistakes_delivery_merges_via_gh_axi() {
     let env = setup();
     spawn_task(&env, "t-1");
     set_delivery(&env, "no-mistakes");
@@ -217,9 +205,10 @@ fn no_mistakes_delivery_lands_through_the_gate() {
         true,
     )
     .unwrap();
-    let calls = fs::read_to_string(env.nm_state.join("calls.log")).unwrap();
+    // no-mistakes opens the PR during ship; land is still a gh-axi merge.
+    let calls = fs::read_to_string(env.ghaxi_state.join("calls.log")).unwrap();
     assert!(
-        calls.contains("land https://github.com/example/repo/pull/9"),
+        calls.contains("pr merge 9 --method squash --delete-branch"),
         "{calls}"
     );
 }

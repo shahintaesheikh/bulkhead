@@ -27,5 +27,6 @@ pub mod paths;
 pub mod plan;
 pub mod registry;
 pub mod repo;
+pub mod ship;
 pub mod task;
 pub mod treehouse;

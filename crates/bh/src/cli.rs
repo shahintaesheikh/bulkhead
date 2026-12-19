@@ -1,6 +1,7 @@
 //! Command-line parsing and dispatch.
 
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
 use bh_core::{PlanId, TaskId, TriageState};
@@ -22,6 +23,7 @@ use crate::paths::BulkheadPaths;
 use crate::plan;
 use crate::registry;
 use crate::repo;
+use crate::ship;
 use crate::task;
 use crate::treehouse::Treehouse;
 
@@ -80,6 +82,14 @@ pub enum Command {
         /// Confirm the captain approved this merge.
         #[arg(long)]
         approve: bool,
+    },
+    /// Validate a task's branch through no-mistakes and open or update its PR.
+    Ship {
+        /// Task id.
+        task_id: String,
+        /// Maximum seconds to drive the gate before returning.
+        #[arg(long, default_value_t = 480)]
+        wait: u64,
     },
     /// Add a plan to the inbox, or triage plans.
     Plan {
@@ -142,6 +152,7 @@ pub fn run() -> Result<()> {
         Some(Command::Status { task_id }) => run_status(task_id.as_deref()),
         Some(Command::Teardown { task_id }) => run_teardown(&task_id),
         Some(Command::Land { task_id, approve }) => run_land(&task_id, approve),
+        Some(Command::Ship { task_id, wait }) => run_ship(&task_id, wait),
         Some(Command::Plan {
             path,
             list,
@@ -268,18 +279,37 @@ fn run_land(task_id: &str, approve: bool) -> Result<()> {
     let herdr = Herdr::from_env();
     let treehouse = Treehouse::from_env();
     let ghaxi = GhAxi::from_env();
-    let no_mistakes = NoMistakes::from_env();
     let landers = Landers {
         herdr: &herdr,
         treehouse: &treehouse,
         ghaxi: &ghaxi,
-        no_mistakes: &no_mistakes,
     };
     let report = delivery::land(&paths, &landers, &repo.id, &TaskId::from(task_id), approve)?;
     println!(
         "landed {} ({:?}) -> {}",
         report.task_id, report.mode, report.reference
     );
+    Ok(())
+}
+
+fn run_ship(task_id: &str, wait: u64) -> Result<()> {
+    let paths = BulkheadPaths::discover()?;
+    let repo = repo::detect(Path::new("."))?;
+    let no_mistakes = NoMistakes::from_env();
+    let report = ship::ship(
+        &paths,
+        &no_mistakes,
+        &repo.id,
+        &TaskId::from(task_id),
+        Duration::from_secs(wait),
+    )?;
+    match &report.pr_url {
+        Some(url) => println!("shipped {} -> {url}", report.task_id),
+        None => {
+            println!("shipped {}: no PR yet; gate output follows", report.task_id);
+            print!("{}", report.output);
+        }
+    }
     Ok(())
 }
 
