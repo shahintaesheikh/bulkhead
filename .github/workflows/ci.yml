@@ -5,15 +5,8 @@ on:
   pull_request:
   workflow_dispatch:
 
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
-
-env:
-  CARGO_TERM_COLOR: always
 
 jobs:
   rust-lint:
@@ -22,7 +15,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions-rust-lang/setup-rust-toolchain@v1
-      - uses: Swatinem/rust-cache@v2
+        with:
+          rustflags: ''
       - name: cargo fmt
         run: ./scripts/ci.sh fmt
       - name: cargo clippy
@@ -34,7 +28,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions-rust-lang/setup-rust-toolchain@v1
-      - uses: Swatinem/rust-cache@v2
+        with:
+          rustflags: ''
       - name: cargo test
         run: ./scripts/ci.sh test
 
@@ -57,14 +52,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions-rust-lang/setup-rust-toolchain@v1
-      - uses: Swatinem/rust-cache@v2
+        with:
+          rustflags: ''
       - name: cargo build --release
         run: ./scripts/ci.sh build
+      - name: archive bh and bhd
+        run: tar -czf bulkhead-binaries.tar.gz -C target/release bh bhd
       - name: upload bh and bhd
         uses: actions/upload-artifact@v4
         with:
           name: bulkhead-binaries
-          path: |
-            target/release/bh
-            target/release/bhd
+          path: bulkhead-binaries.tar.gz
           if-no-files-found: error

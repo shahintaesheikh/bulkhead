@@ -2,7 +2,7 @@
 # Shared checks for bulkhead. CI runs these same subcommands so local and
 # pipeline results stay identical.
 #
-# Usage: scripts/ci.sh {fmt|clippy|test|typecheck|build|all}
+# Usage: scripts/ci.sh {fmt|clippy|test|typecheck|build}
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -18,22 +18,14 @@ ext_typecheck() {
 }
 build_release() { cargo build --workspace --release; }
 
-cmd="${1:-all}"
-case "$cmd" in
+case "${1-}" in
   fmt) rust_fmt ;;
   clippy) rust_clippy ;;
   test) rust_test ;;
   typecheck) ext_typecheck ;;
   build) build_release ;;
-  all)
-    rust_fmt
-    rust_clippy
-    rust_test
-    ext_typecheck
-    build_release
-    ;;
   *)
-    echo "usage: $0 {fmt|clippy|test|typecheck|build|all}" >&2
+    echo "usage: $0 {fmt|clippy|test|typecheck|build}" >&2
     exit 2
     ;;
 esac
