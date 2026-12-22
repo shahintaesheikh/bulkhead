@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
-# Shared checks for bulkhead. CI runs these same subcommands so local and
-# pipeline results stay identical.
-#
-# Usage: scripts/ci.sh {fmt|clippy|test|typecheck|build}
+# CI calls this helper so local and hosted check commands stay in sync.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

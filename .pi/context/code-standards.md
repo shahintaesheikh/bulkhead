@@ -11,7 +11,7 @@
 ## Rust
 
 - Edition 2024, stable toolchain pinned in `rust-toolchain.toml`.
-- `cargo fmt` and `cargo clippy --all-targets -- -D warnings` must pass.
+- Follow the [shared format and lint checks](ai-workflow-rules.md#before-moving-to-the-next-unit).
 - Model closed sets as enums (`StatusVerb`, `PaneState`, `WakeKind`) and match exhaustively; no wildcard arm on enums bulkhead owns.
 - Newtypes for ids (`RepoId`, `TaskId`, `PaneId`, `WakeId`) so they cannot be mixed up.
 - No `unwrap()` or `expect()` outside tests, except for invariants documented in a comment at the call site.
@@ -29,7 +29,7 @@
 
 ## TypeScript (bulkhead-orch)
 
-- `strict` mode; `tsc --noEmit` must pass.
+- Use `strict` mode and run the [shared extension typecheck](ai-workflow-rules.md#before-moving-to-the-next-unit).
 - The extension is transport and guard only: no classification, scheduling or file watching.
 - Validate every message from `bhd` against the protocol version before acting on it.
 - Pin the Pi version the extension is tested against in `package.json` and in a comment next to each hook used.
