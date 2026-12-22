@@ -117,3 +117,4 @@ Update this file after every meaningful implementation change.
 - Process change: `main` is now protected. Future work starts on `phase-<n>-<slug>` branches and lands through a reviewed PR. This decision itself is being landed through the first such PR (docs/branching-workflow).
 - Unit 15 (branch `fix/no-mistakes-adapter`): rewrote `NoMistakes` to the real AXI interface, added `bh ship`, and corrected `bh land` to merge via gh-axi in no-mistakes mode. 65 tests pass; tsc clean.
 - Live startup and crew lifecycle corrections: see the [treehouse CLI contract](../../crates/bh/src/treehouse.rs), [server readiness](specs/04-herdr-adapter.md#server-readiness), and [Pi launch policy](specs/05-orchestrator-extension.md#pi-launch-policy).
+- Replaced the placeholder CI job with the [shared pre-landing checks](ai-workflow-rules.md#before-moving-to-the-next-unit).

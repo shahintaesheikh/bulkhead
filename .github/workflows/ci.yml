@@ -1,7 +1,66 @@
 name: ci
-on: [push, pull_request]
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
-  ci:
+  rust-lint:
+    name: rust lint
     runs-on: ubuntu-latest
     steps:
-      - run: echo ci-ok
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          rustflags: ''
+      - name: cargo fmt
+        run: ./scripts/ci.sh fmt
+      - name: cargo clippy
+        run: ./scripts/ci.sh clippy
+
+  rust-test:
+    name: rust test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          rustflags: ''
+      - name: cargo test
+        run: ./scripts/ci.sh test
+
+  extension-typecheck:
+    name: extension typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: extensions/bulkhead-orch/package-lock.json
+      - name: tsc --noEmit
+        run: ./scripts/ci.sh typecheck
+
+  build:
+    name: build (release)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          rustflags: ''
+      - name: cargo build --release
+        run: ./scripts/ci.sh build
+      - name: archive bh and bhd
+        run: tar -czf bulkhead-binaries.tar.gz -C target/release bh bhd
+      - name: upload bh and bhd
+        uses: actions/upload-artifact@v4
+        with:
+          name: bulkhead-binaries
+          path: bulkhead-binaries.tar.gz
+          if-no-files-found: error

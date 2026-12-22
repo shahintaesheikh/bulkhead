@@ -71,6 +71,7 @@ Correct facts that a change made wrong. Do not add new rules or sections without
 
 1. The current unit works end to end within its defined scope, and every item in its spec's verify checklist is checked.
 2. No invariant in `architecture.md` was violated.
-3. `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test --workspace` pass.
-4. `tsc --noEmit` passes if the extension changed.
-5. `progress-tracker.md` reflects the completed work.
+3. All five `./scripts/ci.sh` subcommands pass from the repository root: `fmt`, `clippy`, `test`, `typecheck`, and `build`. Use the [pinned Rust toolchain](../../rust-toolchain.toml) and Node 22; `typecheck` installs the extension's locked dependencies before checking types.
+4. `progress-tracker.md` reflects the completed work.
+
+The [CI workflow](../../.github/workflows/ci.yml) runs the same checks on Ubuntu for pushes, pull requests, and manual dispatches. Download the `bulkhead-binaries` artifact from a successful release build and extract `bulkhead-binaries.tar.gz` to get the Ubuntu `bh` and `bhd` executables.
