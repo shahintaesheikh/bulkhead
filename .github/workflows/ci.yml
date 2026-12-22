@@ -1,7 +1,70 @@
 name: ci
-on: [push, pull_request]
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
 jobs:
-  ci:
+  rust-lint:
+    name: rust lint
     runs-on: ubuntu-latest
     steps:
-      - run: echo ci-ok
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: Swatinem/rust-cache@v2
+      - name: cargo fmt
+        run: ./scripts/ci.sh fmt
+      - name: cargo clippy
+        run: ./scripts/ci.sh clippy
+
+  rust-test:
+    name: rust test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: Swatinem/rust-cache@v2
+      - name: cargo test
+        run: ./scripts/ci.sh test
+
+  extension-typecheck:
+    name: extension typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: extensions/bulkhead-orch/package-lock.json
+      - name: tsc --noEmit
+        run: ./scripts/ci.sh typecheck
+
+  build:
+    name: build (release)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: Swatinem/rust-cache@v2
+      - name: cargo build --release
+        run: ./scripts/ci.sh build
+      - name: upload bh and bhd
+        uses: actions/upload-artifact@v4
+        with:
+          name: bulkhead-binaries
+          path: |
+            target/release/bh
+            target/release/bhd
+          if-no-files-found: error
